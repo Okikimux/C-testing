@@ -1548,14 +1548,14 @@ body:has(.sheetOverlay) .supportFab { display: none; }
 .shareSheetHead { display:flex; align-items:flex-start; gap:16px; justify-content:space-between; margin-bottom:18px; }
 .shareSheetHead h2 { margin:4px 0 5px; font-size:24px; }
 .shareSheetHead p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
-.shareClose { display:grid; place-items:center; flex:none; width:38px; height:38px; border:1px solid var(--line); border-radius:50%; background:var(--surface-2); color:var(--ink); cursor:pointer; }
+.shareClose { display:grid; place-items:center; flex:none; width:38px; height:38px; border:1px solid var(--line); border-radius:50%; background:var(--media-bg); color:var(--ink); cursor:pointer; }
 .shareFormats { display:flex; gap:10px; margin:0 0 14px; }
 .shareFormats button { display:flex; align-items:center; gap:9px; padding:9px 13px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink-2); font-weight:700; cursor:pointer; }
 .shareFormats button.active { border-color:var(--green); background:var(--mint); color:var(--green-deep); }
 .shareFormats small { color:var(--muted); font-size:11px; font-weight:600; }
 .formatStory,.formatSquare { display:block; width:17px; height:24px; border:2px solid currentColor; border-radius:4px; }
 .formatSquare { width:21px; height:21px; }
-.shareArtworkPreview { display:flex; justify-content:center; align-items:center; overflow:hidden; min-height:190px; max-height:52dvh; padding:12px; border-radius:18px; background:var(--surface-2); }
+.shareArtworkPreview { display:flex; justify-content:center; align-items:center; overflow:hidden; min-height:190px; max-height:52dvh; padding:12px; border-radius:18px; background:var(--media-bg); }
 .shareArtworkPreview.story img { width:auto; max-width:100%; height:auto; max-height:48dvh; object-fit:contain; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.18); }
 .shareArtworkPreview.square img { width:min(100%, 380px); height:auto; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.18); }
 .shareLoading { display:flex; align-items:center; justify-content:center; gap:10px; min-height:180px; color:var(--muted); font-size:14px; }
