@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import { useFlash } from '../../../components/toast';
 import {useParams} from 'next/navigation';
-import {ArrowLeft,Bell,CheckCircle2,ChevronRight,Flag,Heart,Home,MessageCircle,Save,Share2,SlidersHorizontal,Star,Store,Trash2} from 'lucide-react';
+import {ArrowLeft,Bell,CheckCircle2,ChevronRight,Flag,Heart,Home,MessageCircle,Save,SlidersHorizontal,Star,Store,Trash2} from 'lucide-react';
 import Link from 'next/link';
 import {createClient} from '../../../lib/supabase';
 import {Avatar} from '../../../components/avatar';
