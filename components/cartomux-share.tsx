@@ -35,7 +35,7 @@ function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: nu
 }
 
 function wrapText(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
-  const words = value.split(/\\s+/);
+  const words = value.split(/\s+/);
   let line = '', lines = 0;
   for (const word of words) {
     const next = line ? line + ' ' + word : word;
@@ -68,7 +68,7 @@ async function makeArtwork(props: Props, format: 'story' | 'square') {
   ctx.textAlign = 'right'; ctx.fillText(props.kind === 'product' ? 'CAMPUS MARKETPLACE' : 'OFFICIAL STOREFRONT', width - margin, 100); ctx.textAlign = 'left';
 
   const photoY = format === 'story' ? 210 : 150;
-  const photoH = format === 'story' ? 900 : 480;
+  const photoH = format === 'story' ? 900 : 360;
   const photoX = margin, photoW = width - margin * 2;
   if (props.imageUrl) {
     try {
@@ -84,22 +84,22 @@ async function makeArtwork(props: Props, format: 'story' | 'square') {
     ctx.fillStyle = '#a8f0cd'; ctx.font = '700 52px Arial'; ctx.fillText(props.kind === 'store' ? 'YOUR NEXT FAVOURITE STORE' : 'FIND IT ON CARTOMUX', photoX + 42, photoY + photoH / 2);
   }
 
-  const textY = photoY + photoH + 90;
+  const textY = photoY + photoH + (format === 'story' ? 90 : 58);
   ctx.fillStyle = '#a8f0cd'; ctx.font = '700 24px Arial';
   ctx.fillText(props.kind === 'product' ? (props.category || 'FEATURED LISTING').toUpperCase() : 'SHOP THE COLLECTION', margin, textY);
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 58px Arial';
-  wrapText(ctx, props.title, margin, textY + 82, width - margin * 2, 68, 2);
+  ctx.fillStyle = '#ffffff'; ctx.font = format === 'story' ? '700 58px Arial' : '700 42px Arial';
+  wrapText(ctx, props.title, margin, textY + (format === 'story' ? 82 : 68), width - margin * 2, format === 'story' ? 68 : 48, 2);
 
-  let detailY = textY + 245;
+  let detailY = textY + (format === 'story' ? 245 : 160);
   if (props.kind === 'product' && props.price) {
-    ctx.fillStyle = '#ffffff'; ctx.font = '700 54px Arial'; ctx.fillText(props.price, margin, detailY);
+    ctx.fillStyle = '#ffffff'; ctx.font = format === 'story' ? '700 54px Arial' : '700 40px Arial'; ctx.fillText(props.price, margin, detailY);
     detailY += 70;
   } else if (props.kind === 'store' && typeof props.listingCount === 'number') {
-    ctx.fillStyle = '#ffffff'; ctx.font = '600 32px Arial'; ctx.fillText(`${props.listingCount} active listing${props.listingCount === 1 ? '' : 's'}`, margin, detailY);
-    detailY += 62;
+    ctx.fillStyle = '#ffffff'; ctx.font = format === 'story' ? '600 32px Arial' : '600 26px Arial'; ctx.fillText(`${props.listingCount} active listing${props.listingCount === 1 ? '' : 's'}`, margin, detailY);
+    detailY += format === 'story' ? 62 : 48;
   }
   if (props.sellerName) {
-    ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = '500 28px Arial';
+    ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = format === 'story' ? '500 28px Arial' : '500 22px Arial';
     ctx.fillText(props.kind === 'store' ? `By ${props.sellerName}` : `Seller: ${props.sellerName}`, margin, detailY);
     if (props.sellerVerified) {
       const badgeX = margin + ctx.measureText(props.kind === 'store' ? `By ${props.sellerName}` : `Seller: ${props.sellerName}`).width + 18;
@@ -109,14 +109,14 @@ async function makeArtwork(props: Props, format: 'story' | 'square') {
   }
   if (props.description) {
     ctx.fillStyle = 'rgba(255,255,255,.68)'; ctx.font = '400 25px Arial';
-    wrapText(ctx, props.description.slice(0, 150), margin, detailY + 58, width - margin * 2, 34, 2);
+    wrapText(ctx, props.description.slice(0, 150), margin, detailY + (format === 'story' ? 58 : 45), width - margin * 2, format === 'story' ? 34 : 26, format === 'story' ? 2 : 1);
   }
 
-  const footerY = height - 92;
+  const footerY = height - (format === 'story' ? 92 : 55);
   ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(margin, footerY - 38); ctx.lineTo(width - margin, footerY - 38); ctx.stroke();
-  ctx.fillStyle = '#a8f0cd'; ctx.font = '700 28px Arial'; ctx.fillText('LIST IT. FIND IT. GET IT.', margin, footerY);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '500 23px Arial'; ctx.textAlign = 'right'; ctx.fillText('cartomux.com.ng', width - margin, footerY); ctx.textAlign = 'left';
+  ctx.beginPath(); ctx.moveTo(margin, footerY - (format === 'story' ? 38 : 25)); ctx.lineTo(width - margin, footerY - (format === 'story' ? 38 : 25)); ctx.stroke();
+  ctx.fillStyle = '#a8f0cd'; ctx.font = format === 'story' ? '700 28px Arial' : '700 20px Arial'; ctx.fillText('LIST IT. FIND IT. GET IT.', margin, footerY);
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = format === 'story' ? '500 23px Arial' : '500 18px Arial'; ctx.textAlign = 'right'; ctx.fillText('cartomux.com.ng', width - margin, footerY); ctx.textAlign = 'left';
 
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not export the share image.')), 'image/png'));
   return new File([blob], `cartomux-${props.kind}-share.png`, { type: 'image/png' });
