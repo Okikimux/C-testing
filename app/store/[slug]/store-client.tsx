@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, GraduationCap, Package, Store } from 'lucide-react';
+import CartomuxShare from '../../../components/cartomux-share';
 import { createClient } from '../../../lib/supabase';
 import { Avatar } from '../../../components/avatar';
 import { CardSkeleton } from '../../../components/skeleton';
@@ -37,6 +38,7 @@ export default function StoreClient({ slug }: { slug: string }) {
             <div className="heroStats">
               <span className="heroStat"><GraduationCap size={15} />{store.profile?.campus || 'CARTOMUX vendor'}</span>
               <span className="heroStat"><Package size={15} />{items.length} active listing{items.length === 1 ? '' : 's'}</span>
+              <CartomuxShare kind="store" title={store.store_name} description={store.description} imageUrl={store.logo_url || store.profile?.avatar_url} sellerName={store.profile?.full_name} listingCount={items.length} url={`/store/${slug}`}/>
             </div>
           </div>
         </div>
