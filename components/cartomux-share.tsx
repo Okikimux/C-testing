@@ -153,8 +153,10 @@ export default function CartomuxShare({ kind, title, description, imageUrl, url,
     try {
       if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title, text, url: shareUrl, files: [file] });
+        setOpen(false);
       } else if (navigator.share) {
         await navigator.share({ title, text, url: shareUrl });
+        setOpen(false);
       } else {
         await navigator.clipboard.writeText(shareUrl);
         setMessage('Link copied. Download the artwork to attach it to your post or status.');
@@ -174,7 +176,7 @@ export default function CartomuxShare({ kind, title, description, imageUrl, url,
     const href = URL.createObjectURL(file);
     const anchor = document.createElement('a');
     anchor.href = href; anchor.download = file.name; anchor.click();
-    URL.revokeObjectURL(href);
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
 
   return <>
