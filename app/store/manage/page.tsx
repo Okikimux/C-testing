@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BackButton } from '../../../components/back-button';
 import { createClient } from '../../../lib/supabase';
-import { CheckCircle2, ExternalLink, Info, Store } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Info, Share2, Store } from 'lucide-react';
+import { ShareStoryButton } from '../../../components/share-sheet';
+import { loadStoreBundle } from '../../../lib/share-data';
 import { VendorOnlyGate } from '../../../components/account-badge';
 import { useMyAccount } from '../../../lib/use-account';
 import { canUse } from '../../../lib/account-type';
@@ -59,7 +61,7 @@ export default function ManageStore() {
         {notice && <div className={ok ? 'notice' : 'error'} role="status">{ok ? <CheckCircle2 size={17} /> : <Info size={17} />}<span>{notice}</span></div>}
         <button className="btn green full" disabled={busy}>{busy ? 'Saving...' : 'Save storefront'}</button>
       </form>
-      {savedSlug && <div className="manageSaved"><span>Your storefront is live.</span><Link href={`/store/${savedSlug}`} className="textLink"><ExternalLink size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} />View storefront</Link></div>}
+      {savedSlug && <div className="manageSaved"><span>Your storefront is live.</span><div className="manageSavedActions"><Link href={`/store/${savedSlug}`} className="textLink"><ExternalLink size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} />View storefront</Link><ShareStoryButton className="btn green compact" load={() => loadStoreBundle(createClient(), savedSlug)} onError={message => { setOk(false); setNotice(message); }}><Share2 size={15} /> Share storefront</ShareStoryButton></div></div>}
     </div>
 
     <aside className="previewCard" aria-label="Storefront preview">

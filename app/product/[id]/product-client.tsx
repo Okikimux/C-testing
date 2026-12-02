@@ -1,8 +1,8 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import { useFlash } from '../../../components/toast';
 import {useParams} from 'next/navigation';
-import {ArrowLeft,Bell,CheckCircle2,ChevronRight,Flag,Heart,Home,MessageCircle,Save,SlidersHorizontal,Star,Store,Trash2} from 'lucide-react';
+import {ArrowLeft,Bell,CheckCircle2,ChevronRight,Flag,Heart,Home,MessageCircle,Save,Share2,SlidersHorizontal,Star,Store,Trash2} from 'lucide-react';
 import Link from 'next/link';
 import {createClient} from '../../../lib/supabase';
 import {Avatar} from '../../../components/avatar';
@@ -14,7 +14,8 @@ import type {AccountInfo} from '../../../lib/account-type';
 import AdSlot from '../../../components/ad-slot';
 import ViewingRequestButton from '../../../components/viewing-request-button';
 import ServiceBookingButton from '../../../components/service-booking-button';
-import CartomuxShare from '../../../components/cartomux-share';
+import {ShareStoryButton} from '../../../components/share-sheet';
+import {productBundle} from '../../../lib/share-data';
 
 export default function Product({listingId}:{listingId?:string}){
  const routeParams=useParams<{id?:string;slug?:string}>();const id=listingId||routeParams.id||'';const [item,setItem]=useState<any>(null),[saved,setSaved]=useState(false),[alert,setAlert]=useState(false),[user,setUser]=useState<any>(null),[reporting,setReporting]=useState(false),[editing,setEditing]=useState(false),[newPrice,setNewPrice]=useState(''),[status,setStatus]=useState('available'),[error,setError]=useFlash('error'),[notice,setNotice]=useFlash('notice'),[selectedImage,setSelectedImage]=useState(0),[sellerVerified,setSellerVerified]=useState(false),[sellerAccount,setSellerAccount]=useState<AccountInfo|null>(null),[saleChoices,setSaleChoices]=useState<any[]>([]),[saleOpen,setSaleOpen]=useState(false),[saleConversation,setSaleConversation]=useState(''),[storeSlug,setStoreSlug]=useState(''),[sellerTrust,setSellerTrust]=useState({average:0,count:0,completed:0});
@@ -28,6 +29,9 @@ export default function Product({listingId}:{listingId?:string}){
  async function confirmSale(){const choice=saleChoices.find(x=>x.id===saleConversation);if(!choice){setError('Select the buyer who purchased this listing.');return}const {error:e}=await createClient().rpc('create_listing_sale',{p_listing_id:id,p_buyer_id:choice.buyer_id,p_conversation_id:choice.id});if(e)setError(e.message);else{setStatus('sold');setItem((x:any)=>({...x,status:'sold'}));setSaleOpen(false);setNotice('Listing marked as sold. The selected buyer has been asked to confirm the transaction.')}}
  async function deleteListing(){if(!user||user.id!==item.seller_id)return;if(!window.confirm('Delete this listing permanently? It will be removed from CARTOMUX and this action cannot be undone.'))return;const s=createClient();try{const {data:images,error:imageError}=await s.from('listing_images').select('storage_path').eq('listing_id',id);if(imageError)throw imageError;const paths=(images||[]).map((x:any)=>x.storage_path).filter(Boolean);if(paths.length){const {error:storageError}=await s.storage.from('listing-images').remove(paths);if(storageError)throw storageError;}const {error:deleteError}=await s.from('listings').delete().eq('id',id).eq('seller_id',user.id);if(deleteError)throw deleteError;location.assign('/my-listings')}catch(e:any){setError(e.message||'Could not delete this listing. Please try again.')}}
  async function report(){if(!user){location.assign(`/auth/login?next=/product/${id}`);return}const {error:e}=await createClient().from('reports').insert({listing_id:id,reporter_id:user.id,reason:'Suspicious or inappropriate listing'});if(e)setError(e.message);else{setReporting(false);setNotice('Report submitted.')}}
+ const shareBundle=useMemo(()=>item?productBundle(item,{name:item.profiles?.full_name,accountType:sellerAccount?.accountType,verified:sellerVerified}):null,[item,sellerAccount,sellerVerified]);
+ const [shareNudge,setShareNudge]=useState(false);
+ useEffect(()=>{if(!item||!user||user.id!==item.seller_id)return;try{if(sessionStorage.getItem('cartomux-share-prompt')===String(item.id)){sessionStorage.removeItem('cartomux-share-prompt');setShareNudge(true)}}catch{}},[item,user]);
  if(!item)return <main className="section"><div className="container"><div className="skeletonBlock"><span className="skeleton skeletonHero"/><span className="skeleton skeletonLine"/><span className="skeleton skeletonLine medium"/></div></div></main>;
  const images=item.listing_images||[],image=images[selectedImage]?.url||'',seller=item.profiles;const isOwner=user?.id===item.seller_id;const sold=item.status==='sold';
  return <main className="section productSection"><div className="container">
@@ -44,6 +48,7 @@ export default function Product({listingId}:{listingId?:string}){
     <div className="price">₦{Number(item.listing_type==='accommodation'?(item.payment_initial??item.price??0):(item.price||0)).toLocaleString()}</div>
     <div className="productMeta">{item.campus||'Campus'} · {item.status==='sold'?(item.listing_type==='accommodation'?'Rented':'Sold'):'Available'}</div>
     {item.listing_type==='accommodation'&&<div className="housingPayment"><div className="housingHead"><Home size={17}/> Payment plan</div><dl className="kvList"><div><dt>Initial Payment</dt><dd>₦{Number(item.payment_initial??item.price??0).toLocaleString()}</dd></div>{Number(item.payment_balance||0)>0&&<div><dt>Subsequent Rent</dt><dd>₦{Number(item.payment_balance).toLocaleString()}</dd></div>}{item.payment_schedule&&<div><dt>Subsequent Payment Frequency</dt><dd>{item.payment_schedule}</dd></div>}</dl></div>}
+    {isOwner&&shareNudge&&shareBundle&&<div className="shareNudge"><Share2 size={20}/><div><b>Your listing is live</b><span>Share it to your story so more people see it.</span></div><ShareStoryButton className="btn green" bundle={shareBundle}><Share2 size={16}/> Share to story</ShareStoryButton><button type="button" className="btn light" onClick={()=>setShareNudge(false)}>Not now</button></div>}
     <div className="productActions">
      {!isOwner&&<button className="btn green actionPrimary" onClick={chat} disabled={sold}><MessageCircle size={18}/> Chat seller</button>}
      {!isOwner&&item.listing_type==='accommodation'&&<ViewingRequestButton listingId={item.id} sellerId={item.seller_id}/>}
@@ -51,7 +56,7 @@ export default function Product({listingId}:{listingId?:string}){
      <div className="actionTools">
       {!isOwner&&<button type="button" className={`toolBtn ${alert?'on':''}`} onClick={priceAlert}><Bell size={19}/>{alert?'Alert on':'Price alert'}</button>}
       <button type="button" className={`toolBtn ${saved?'on':''}`} onClick={fav}><Heart size={19} fill={saved?'currentColor':'none'}/>{saved?'Saved':'Save'}</button>
-      <CartomuxShare kind="product" title={item.title} description={item.description} imageUrl={image} price={'₦'+Number(item.listing_type==='accommodation'?(item.payment_initial??item.price??0):(item.price||0)).toLocaleString()} category={item.category} sellerName={seller?.full_name} sellerVerified={sellerVerified}/>
+      <ShareStoryButton className="toolBtn" bundle={shareBundle}><Share2 size={19}/> Share</ShareStoryButton>
       <button type="button" className="toolBtn warn" onClick={()=>setReporting(true)}><Flag size={19}/> Report</button>
      </div>
     </div>

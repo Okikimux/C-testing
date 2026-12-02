@@ -1,6 +1,8 @@
 'use client';
-import {BackButton} from '../../components/back-button';import {useEffect,useState} from 'react';import Link from 'next/link';import {Eye,Trash2,CheckCircle2,RotateCcw,Package,BarChart3,Store,Plus} from 'lucide-react';import {createClient} from '../../lib/supabase';import {CardSkeleton} from '../../components/skeleton';import {EmptyState,PageHeader,Pill} from '../../components/ui-bits';
+import {BackButton} from '../../components/back-button';import {useEffect,useState} from 'react';import Link from 'next/link';import {Eye,Trash2,CheckCircle2,RotateCcw,Package,BarChart3,Store,Plus,Share2} from 'lucide-react';import {createClient} from '../../lib/supabase';import {CardSkeleton} from '../../components/skeleton';import {EmptyState,PageHeader,Pill} from '../../components/ui-bits';
 import {useMyAccount} from '../../lib/use-account';
+import {ShareStoryButton} from '../../components/share-sheet';
+import {loadProductBundle} from '../../lib/share-data';
 import {canUse} from '../../lib/account-type';
 type BuyerChoice={conversation_id:string;buyer_id:string;name:string};
 export default function MyListings(){const [items,setItems]=useState<any[]>([]),[loading,setLoading]=useState(true),[uid,setUid]=useState(''),[saleOpen,setSaleOpen]=useState(''),[buyers,setBuyers]=useState<Record<string,BuyerChoice[]>>({}),[selected,setSelected]=useState<Record<string,string>>({}),[busy,setBusy]=useState('');
@@ -23,7 +25,7 @@ export default function MyListings(){const [items,setItems]=useState<any[]>([]),
     <div className="cardbody">
      <div className="cardTopMeta"><span className={`tag ${i.status==='sold'?'soldTag':''}`}>{i.status==='hidden'?'Hidden':i.status==='sold'?(accom?'Rented':'Sold'):'Available'}</span></div>
      <h3>{i.title}</h3>
-     <div className="cardActions"><Link className="btn light" href={'/product/'+i.id}><Eye size={16}/> View</Link>{i.status==='available'?<button className="btn light" onClick={()=>beginSale(i)}><CheckCircle2 size={16}/>{accom?'Mark rented':'Mark sold'}</button>:<button className="btn light" onClick={()=>toggle(i)}><RotateCcw size={16}/> Mark available</button>}<button className="btn danger" onClick={()=>removeListing(i)}><Trash2 size={16}/> Delete</button></div>
+     <div className="cardActions"><Link className="btn light" href={'/product/'+i.id}><Eye size={16}/> View</Link><ShareStoryButton className="btn light" load={()=>loadProductBundle(createClient(),i.id)} onError={m=>window.alert(m)}><Share2 size={16}/> Share</ShareStoryButton>{i.status==='available'?<button className="btn light" onClick={()=>beginSale(i)}><CheckCircle2 size={16}/>{accom?'Mark rented':'Mark sold'}</button>:<button className="btn light" onClick={()=>toggle(i)}><RotateCcw size={16}/> Mark available</button>}<button className="btn danger" onClick={()=>removeListing(i)}><Trash2 size={16}/> Delete</button></div>
      {saleOpen===i.id&&<div className="saleBuyerPicker"><b><CheckCircle2 size={17}/> Select the buyer</b><p className="muted">Choose the person you completed this transaction with.</p>{(buyers[i.id]||[]).length?<><select value={selected[i.id]||''} onChange={e=>setSelected(v=>({...v,[i.id]:e.target.value}))}><option value="">Choose buyer</option>{buyers[i.id].map(x=><option value={x.conversation_id} key={x.conversation_id}>{x.name}</option>)}</select><div className="actionsRow"><button className="btn green" disabled={busy===i.id} onClick={()=>confirmSale(i)}>{busy===i.id?'Saving...':'Confirm buyer'}</button><button className="btn light" onClick={()=>setSaleOpen('')}>Cancel</button></div></>:<button className="btn light" onClick={()=>setSaleOpen('')}>Close</button>}</div>}
     </div>
    </div>})}</div>
